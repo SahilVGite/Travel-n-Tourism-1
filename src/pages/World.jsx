@@ -1,8 +1,8 @@
-import { lazy, Suspense, useRef, useState } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import { themes } from '../data/places'
-import { places, byId, placePath, useIntro, TLink, Chars, Words, Eyebrow } from '../lib/core'
+import { places, byId, placePath, useApp, useIntro, TLink, Chars, Words, Eyebrow } from '../lib/core'
 import { RiseIn } from '../components/fx'
 
 const Globe = lazy(() => import('../components/Globe'))
@@ -77,27 +77,102 @@ function Tour() {
   )
 }
 
-function Kinds() {
-  const root = useRef(null)
-  const [hov, setHov] = useState(null)
-  const kinds = themes.slice(3).map(([k, l]) => [k, l, places.filter((p) => p.theme === k)])
+const KINDS = [
+  { k: 'historical', label: 'Historical', desc: 'Empires carved in stone — pyramids, palaces and lost cities.', accent: '#f6b94a', span: 'md:col-span-2 lg:col-span-7 lg:row-span-2', big: true },
+  { k: 'modern', label: 'Modern', desc: 'Skylines, supertrees and engineering that feels like tomorrow.', accent: '#19c3b1', span: 'lg:col-span-5' },
+  { k: 'nature', label: 'Nature', desc: 'Canyons, fjords and savannas at planetary scale.', accent: '#a3c45a', span: 'lg:col-span-5' },
+  { k: 'beach', label: 'Beach & Islands', desc: 'Reefs, lagoons and islands in impossible blues.', accent: '#7fb8ff', span: 'lg:col-span-4' },
+  { k: 'spiritual', label: 'Spiritual', desc: 'Ghats, gates and temples where time slows down.', accent: '#ff6a4d', span: 'lg:col-span-4' },
+  { k: 'adventure', label: 'Adventure', desc: 'Summits, hot springs and balloons at dawn.', accent: '#b79cff', span: 'md:col-span-2 lg:col-span-4' },
+]
+
+// One bento tile: a stack of every place of that kind. Scrolling past flips through them like a
+// flipbook; gliding the cursor across scrubs through them; clicking opens the one showing.
+function KindTile({ kind, i }) {
+  const { k, label, desc, accent, span, big } = kind
+  const all = useMemo(() => places.filter((p) => p.theme === k), [k])
+  const shown = all.slice(0, 12)
+  const root = useRef(null), cur = useRef(0), hovering = useRef(false)
+  const { go } = useApp()
+  const src = (p) => (big ? p.thumb.replace('/500px-', '/960px-') : p.thumb)
+
+  const show = (n) => {
+    const el = root.current
+    n = gsap.utils.clamp(0, shown.length - 1, n)
+    if (!el || n === cur.current) return
+    const imgs = el.querySelectorAll('.kt-img'), segs = el.querySelectorAll('.kt-seg'), name = el.querySelector('.kt-name')
+    gsap.to(imgs[cur.current], { autoAlpha: 0, duration: 0.4, overwrite: true })
+    gsap.fromTo(imgs[n], { autoAlpha: 0, scale: 1.12 }, { autoAlpha: 1, scale: 1, duration: 0.7, ease: 'power3.out', overwrite: true })
+    gsap.to(segs[cur.current], { opacity: 0.25, duration: 0.3 })
+    gsap.to(segs[n], { opacity: 1, duration: 0.3 })
+    name.textContent = shown[n].name
+    gsap.fromTo(name, { yPercent: 110 }, { yPercent: 0, duration: 0.45, ease: 'power3.out', overwrite: true })
+    cur.current = n
+  }
+
   useGSAP(() => {
-    gsap.from('.k-row', { yPercent: 100, opacity: 0, stagger: 0.08, duration: 1, ease: 'power4.out', scrollTrigger: { trigger: root.current, start: 'top 70%' } })
+    const el = root.current, delay = (i % 3) * 0.12, st = { trigger: el, start: 'top 88%' }
+    gsap.fromTo(el, { clipPath: 'inset(100% 0% 0% 0% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 28px)', duration: 1.3, delay, ease: 'power4.inOut', scrollTrigger: st })
+    gsap.from(el.querySelectorAll('.kt-txt > *'), { y: 40, opacity: 0, stagger: 0.08, duration: 0.9, delay: delay + 0.5, ease: 'power3.out', scrollTrigger: st })
+    ScrollTrigger.create({ trigger: el, start: 'top 85%', end: 'bottom 15%', onUpdate: (s) => { if (!hovering.current) show(Math.floor(s.progress * shown.length * 0.999)) } })
   }, { scope: root })
+
+  const move = (e) => {
+    const r = root.current.getBoundingClientRect()
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height
+    show(Math.floor(x * shown.length))
+    gsap.to(root.current, { rotateY: (x - 0.5) * 7, rotateX: -(y - 0.5) * 7, duration: 0.6, ease: 'power3.out', transformPerspective: 1200 })
+  }
+  const leave = () => { hovering.current = false; gsap.to(root.current, { rotateY: 0, rotateX: 0, duration: 0.9, ease: 'power3.out' }) }
+  const open = () => go(placePath(shown[cur.current]))
+
   return (
-    <section ref={root} className="relative bg-ink px-5 py-32 md:px-12">
-      <Eyebrow className="text-teal">Wonders by type</Eyebrow>
-      <RiseIn className="mb-14 font-display text-5xl font-light md:text-8xl"><Words text="Six kinds" /><Words text="of awe." className="italic text-gold" /></RiseIn>
-      <div className="relative">
-        {hov && <img key={hov} src={byId(hov).img} alt="" className="pointer-events-none absolute right-0 top-1/2 hidden h-[110%] w-[38%] -translate-y-1/2 animate-[fade_.7s_ease] rounded-2xl object-cover md:block" />}
-        {kinds.map(([k, l, list]) => (
-          <div key={k} className="overflow-hidden border-b border-white/10">
-            <TLink to={`/destinations?f=${k}`} onMouseEnter={() => setHov(list[0].id)} onMouseLeave={() => setHov(null)} className="k-row group flex items-baseline justify-between py-6 md:w-[58%]">
-              <span className="font-grotesk text-5xl font-extrabold uppercase tracking-tighter text-sand/30 transition-all duration-500 group-hover:pl-6 group-hover:text-sand md:text-7xl">{l}</span>
-              <span className="font-display text-2xl italic text-coral">{list.length}</span>
-            </TLink>
-          </div>
-        ))}
+    <div ref={root} role="link" tabIndex={0} aria-label={`${label}: ${all.length} places`} data-cursor="View"
+      onPointerEnter={() => { hovering.current = true }} onPointerMove={move} onPointerLeave={leave} onClick={open} onKeyDown={(e) => e.key === 'Enter' && open()}
+      className={`group relative min-h-[24rem] cursor-pointer overflow-hidden rounded-[1.75rem] bg-night outline-none will-change-transform focus-visible:ring-2 focus-visible:ring-coral lg:min-h-0 ${span}`}>
+      {shown.map((p, j) => (
+        <img key={p.id} src={src(p)} alt={p.name} loading="lazy" decoding="async"
+          onError={(e) => { if (e.currentTarget.src !== p.thumb) e.currentTarget.src = p.thumb }}
+          className="kt-img absolute inset-0 h-full w-full object-cover" style={j ? { opacity: 0, visibility: 'hidden' } : undefined} />
+      ))}
+      <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/20 to-ink/50" />
+
+      {/* story-style progress: one segment per place */}
+      <div className="absolute inset-x-5 top-5 flex gap-1 md:inset-x-7 md:top-6">
+        {shown.map((p, j) => <span key={p.id} className="kt-seg h-[3px] flex-1 rounded-full bg-sand" style={{ opacity: j ? 0.25 : 1 }} />)}
+      </div>
+      <div className="absolute left-5 top-10 flex items-center gap-2 text-[10px] uppercase tracking-[.25em] text-sand/80 md:left-7 md:top-12">
+        <span className="h-2 w-2 rounded-full" style={{ background: accent }} />{String(i + 1).padStart(2, '0')} · {all.length} places
+      </div>
+
+      <div className="kt-txt absolute inset-x-5 bottom-5 flex items-end justify-between gap-4 md:inset-x-7 md:bottom-7">
+        <div className="min-w-0">
+          <p className="mb-2 flex items-center gap-2 overflow-hidden text-xs text-sand/75"><span style={{ color: accent }}>●</span><span className="kt-name inline-block truncate">{shown[0].name}</span></p>
+          <h3 className={`font-display leading-[.95] ${big ? 'text-5xl md:text-7xl xl:text-8xl' : 'text-4xl md:text-5xl'}`}>{label}</h3>
+          <p className={`mt-3 max-w-sm text-sm text-sand/70 ${big ? '' : 'lg:hidden xl:block'}`}>{desc}</p>
+        </div>
+        <TLink to={`/destinations?f=${k}`} onClick={(e) => e.stopPropagation()} data-cursor="All"
+          className="shrink-0 rounded-full border border-white/20 bg-ink/40 px-4 py-2 text-xs backdrop-blur transition hover:border-transparent hover:bg-sand hover:text-ink">All {all.length} →</TLink>
+      </div>
+      <span className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 transition-transform duration-700 group-hover:scale-x-100" style={{ background: accent }} />
+    </div>
+  )
+}
+
+function Kinds() {
+  return (
+    <section className="relative overflow-hidden bg-ink px-5 py-32 md:px-12">
+      <div className="pointer-events-none absolute -left-40 top-10 h-[40rem] w-[40rem] rounded-full bg-teal/10 blur-[120px]" />
+      <div className="pointer-events-none absolute -right-40 bottom-0 h-[36rem] w-[36rem] rounded-full bg-coral/10 blur-[120px]" />
+      <div className="relative mb-14 flex flex-wrap items-end justify-between gap-8">
+        <div>
+          <Eyebrow className="text-teal">Wonders by type</Eyebrow>
+          <RiseIn className="font-display text-5xl font-light leading-none md:text-8xl"><Words text="Six kinds" /><Words text="of awe." className="italic text-gold" /></RiseIn>
+        </div>
+        <p className="max-w-xs text-sm leading-relaxed text-sand/60">Scroll and every collection flips through its places. Glide your cursor across a tile to scrub through them all, then click to open the one you land on.</p>
+      </div>
+      <div className="relative grid grid-cols-1 gap-4 md:grid-cols-2 lg:auto-rows-[17rem] lg:grid-cols-12">
+        {KINDS.map((kd, i) => <KindTile key={kd.k} kind={kd} i={i} />)}
       </div>
     </section>
   )

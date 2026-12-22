@@ -32,7 +32,7 @@ function Hero() {
           </div>
         ))}
       </div>
-      <div className="absolute inset-0 bg-gradient-to-b from-ink via-ink/40 to-ink" />
+      <div className="absolute inset-0 bg-linear-to-b from-ink via-ink/40 to-ink" />
       <div className="relative text-center">
         <Eyebrow className="justify-center text-gold">Trip studio</Eyebrow>
         <h1 className="pl-title font-grotesk text-[16vw] font-extrabold uppercase leading-[.8] tracking-tighter"><Chars text="Plan" /><br /><span className="font-display font-light normal-case italic text-coral"><Chars text="it right." /></span></h1>
@@ -72,7 +72,7 @@ function Planner() {
           {res.length ? res.map((p) => (
             <TLink key={p.id} to={placePath(p)} data-cursor="View" className="r-card group relative block h-[60vh] overflow-hidden rounded-[1.6rem]">
               <img src={p.img} alt={p.name} className="h-full w-full object-cover transition duration-1000 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-ink/90 via-transparent" />
               <span className="absolute right-4 top-4 rounded-full bg-sand px-3 py-1 text-xs text-ink"><span className="r-match" data-v={p.match}>0</span>% match</span>
               <div className="absolute inset-x-5 bottom-5 text-sand"><p className="font-display text-4xl">{p.name}</p><p className="text-sm text-sand/70">{p.country} · best {p.best}</p></div>
             </TLink>

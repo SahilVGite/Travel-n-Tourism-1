@@ -73,7 +73,7 @@ export default function Place() {
       <section className="relative h-screen">
         <div className="p-hero absolute inset-0 overflow-hidden" style={{ clipPath: 'inset(0% 0% 0% 0%)' }}>
           <img src={p.img} alt={p.name} className="h-[120%] w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/10 to-ink/40" />
+          <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/10 to-ink/40" />
         </div>
         <div className="relative z-10 flex h-full flex-col justify-end px-5 pb-10 md:px-12">
           <div className="p-fade mb-4 flex flex-wrap gap-2 text-[10px] uppercase tracking-[.25em]">
@@ -109,7 +109,7 @@ export default function Place() {
             <div className="flex h-40 items-end gap-1.5 md:gap-3">
               {MONTHS.map((m, i) => (
                 <div key={m} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
-                  <div className={`m-bar w-full rounded-t-lg ${best.includes(i) ? 'bg-gradient-to-t from-coral to-gold' : 'bg-white/10'}`} style={{ height: best.includes(i) ? `${70 + ((i * 37) % 30)}%` : '18%' }} />
+                  <div className={`m-bar w-full rounded-t-lg ${best.includes(i) ? 'bg-linear-to-t from-coral to-gold' : 'bg-white/10'}`} style={{ height: best.includes(i) ? `${70 + ((i * 37) % 30)}%` : '18%' }} />
                   <span className={`text-[10px] uppercase ${best.includes(i) ? 'text-gold' : 'text-sand/40'}`}>{m}</span>
                 </div>
               ))}

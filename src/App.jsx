@@ -72,7 +72,7 @@ export default function App() {
   return (
     <AppCtx.Provider value={{ go, ready, lenis }}>
       {!loaded && <Loader onDone={onLoaded} />}
-      <div className="progress fixed inset-x-0 top-0 z-[130] h-[3px] origin-left scale-x-0 bg-gradient-to-r from-coral via-gold to-teal" />
+      <div className="progress fixed inset-x-0 top-0 z-[130] h-[3px] origin-left scale-x-0 bg-linear-to-r from-coral via-gold to-teal" />
       <Cursor />
       <Nav />
       <main>

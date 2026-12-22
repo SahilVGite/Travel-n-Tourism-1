@@ -27,7 +27,7 @@ function Hero() {
     <section ref={root} className="relative h-[110vh] overflow-hidden">
       <div className="h-vid-wrap absolute inset-0" style={{ clipPath: 'inset(0% 0% 0% 0% round 0px)' }}>
         <video className="h-vid h-full w-full object-cover" src={CLIPS.coast} autoPlay muted loop playsInline preload="auto" />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/50 via-transparent to-ink/80" />
+        <div className="absolute inset-0 bg-linear-to-b from-ink/50 via-transparent to-ink/80" />
       </div>
       <div className="relative z-10 flex h-screen flex-col justify-end px-5 pb-10 md:px-12">
         <div className="h-fade mb-auto mt-28 flex justify-between text-[11px] uppercase tracking-[.3em]">
@@ -80,7 +80,7 @@ function Ring() {
           {list.map((p) => (
             <TLink key={p.id} to={placePath(p)} data-cursor="View" className="ring-card group absolute left-0 top-0 block h-[44vh] w-[30vh] overflow-hidden rounded-2xl border border-white/15 shadow-2xl [backface-visibility:hidden]">
               <img src={p.thumb} alt={p.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-black/70 to-transparent" />
               <span className="absolute bottom-3 left-4 text-sm">{p.country}</span>
             </TLink>
           ))}

@@ -95,7 +95,8 @@ export function Footer() {
   const root = useRef(null)
   useGSAP(() => {
     gsap.from('.ft-big .c', { yPercent: 100, stagger: 0.04, ease: 'power3.out', scrollTrigger: { trigger: root.current, start: 'top 75%', end: 'bottom bottom', scrub: 1 } })
-    gsap.from('.ft-inner', { yPercent: -40, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom bottom', scrub: true } })
+    // slides down into place while fading in, so no half-clipped line peeks over the edge
+    gsap.from('.ft-inner', { yPercent: -40, opacity: 0, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom bottom', scrub: true } })
   }, { scope: root })
   const links = [['/destinations', 'Destinations'], ['/india', 'India'], ['/world', '3D World'], ['/plan', 'Plan a trip']]
   return (

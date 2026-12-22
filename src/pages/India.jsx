@@ -60,7 +60,7 @@ function Track() {
             </div>
             <div className="t-mask relative h-[50vh] w-[70vw] overflow-hidden rounded-2xl md:w-[28vw]">
               <img src={p.img} alt={p.name} loading="lazy" className="absolute inset-0 h-full w-[130%] max-w-none -translate-x-[12%] object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent opacity-80 transition group-hover:opacity-40" />
+              <div className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent opacity-80 transition group-hover:opacity-40" />
               <div className="absolute inset-x-5 bottom-5">
                 <p className="font-display text-4xl">{p.name}</p>
                 <p className="max-h-0 overflow-hidden text-sm text-sand/80 transition-all duration-500 group-hover:max-h-12">{p.tag}</p>
@@ -95,7 +95,7 @@ function Seasons() {
         {seasons.map(([t, m, d, ids], i) => (
           <div key={t} onMouseEnter={() => setOpen(i)} onClick={() => setOpen(i)} className="sea relative cursor-pointer overflow-hidden rounded-[1.6rem] transition-[flex] duration-700 ease-[cubic-bezier(.7,0,.2,1)]" style={{ flex: open === i ? 4 : 1 }}>
             <img src={byId(ids[0]).img} alt={t} className={`absolute inset-0 h-full w-full object-cover transition duration-1000 ${open === i ? 'scale-100' : 'scale-125 grayscale'}`} />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/20 to-transparent" />
             <div className="absolute inset-x-6 bottom-6 text-sand">
               <p className="text-[10px] uppercase tracking-[.3em] text-gold">{m}</p>
               <h3 className="font-display text-4xl md:text-5xl">{t}</h3>
