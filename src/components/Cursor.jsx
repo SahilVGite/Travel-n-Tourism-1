@@ -1,19 +1,28 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 
+// Dot cursor; grows over interactive things and shows a label from data-cursor="Label"
 export default function Cursor() {
-  const ref = useRef(null)
+  const ref = useRef(null), label = useRef(null)
   useEffect(() => {
     if (matchMedia('(pointer: coarse)').matches) return
-    const x = gsap.quickTo(ref.current, 'x', { duration: 0.35, ease: 'power3' })
-    const y = gsap.quickTo(ref.current, 'y', { duration: 0.35, ease: 'power3' })
+    const x = gsap.quickTo(ref.current, 'x', { duration: 0.45, ease: 'power3' })
+    const y = gsap.quickTo(ref.current, 'y', { duration: 0.45, ease: 'power3' })
     const move = (e) => { x(e.clientX); y(e.clientY) }
     const over = (e) => {
-      const hit = e.target.closest?.('a,button,[data-cursor],input')
-      gsap.to(ref.current, { scale: hit ? 3 : 1, duration: 0.3, backgroundColor: hit ? 'rgba(255,106,77,.35)' : '#f6ecd9' })
+      const t = e.target.closest?.('[data-cursor]')
+      const hit = t || e.target.closest?.('a,button,input,textarea,select')
+      const text = t?.dataset.cursor || ''
+      label.current.textContent = text
+      gsap.to(ref.current, { width: text ? 96 : hit ? 48 : 12, height: text ? 96 : hit ? 48 : 12, duration: 0.4, ease: 'power3.out' })
+      gsap.to(label.current, { opacity: text ? 1 : 0, duration: 0.2 })
     }
     addEventListener('pointermove', move); addEventListener('pointerover', over)
     return () => { removeEventListener('pointermove', move); removeEventListener('pointerover', over) }
   }, [])
-  return <div ref={ref} className="cursor pointer-events-none fixed left-0 top-0 z-[100] -ml-2 -mt-2 h-4 w-4 rounded-full bg-sand mix-blend-difference" />
+  return (
+    <div ref={ref} className="cursor pointer-events-none fixed left-0 top-0 z-[300] grid h-3 w-3 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-sand mix-blend-difference">
+      <span ref={label} className="text-[10px] font-semibold uppercase tracking-widest text-ink opacity-0" />
+    </div>
+  )
 }

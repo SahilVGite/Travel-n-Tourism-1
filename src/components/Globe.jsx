@@ -6,7 +6,7 @@ const toVec = (lat, lng, r = 1) => {
   return new THREE.Vector3(-r * Math.sin(phi) * Math.cos(th), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(th))
 }
 
-export default function Globe({ places, selected, onSelect }) {
+export default function Globe({ places, selected, onSelect, zoom = 4.4 }) {
   const mount = useRef(null), api = useRef({})
   const [hover, setHover] = useState(null)
 
@@ -38,7 +38,7 @@ export default function Globe({ places, selected, onSelect }) {
       m.position.copy(toVec(p.lat, p.lng, 1.01)); m.userData.place = p; group.add(m); return m
     })
 
-    const s = { ty: 0.4, tx: 0.25, auto: true, drag: false, moved: 0, visible: true, sel: null }
+    const s = { tz: 4.4, ty: 0.4, tx: 0.25, auto: true, drag: false, moved: 0, visible: true, sel: null }
     group.rotation.set(s.tx, s.ty, 0)
     const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2()
     const pick = (e) => {
@@ -73,6 +73,7 @@ export default function Globe({ places, selected, onSelect }) {
       s.ty += Math.atan2(Math.sin(target - s.ty), Math.cos(target - s.ty)); s.tx = (p.lat * Math.PI) / 180 * 0.7
     }
 
+    api.current.zoom = (z) => { s.tz = z }
     const io = new IntersectionObserver(([en]) => (s.visible = en.isIntersecting)); io.observe(el)
     const ro = new ResizeObserver(() => { renderer.setSize(el.clientWidth, el.clientHeight); cam.aspect = el.clientWidth / el.clientHeight; cam.updateProjectionMatrix() }); ro.observe(el)
 
@@ -83,6 +84,7 @@ export default function Globe({ places, selected, onSelect }) {
       if (s.auto) s.ty += 0.0018
       group.rotation.y += (s.ty - group.rotation.y) * 0.07
       group.rotation.x += (s.tx - group.rotation.x) * 0.07
+      cam.position.z += (s.tz - cam.position.z) * 0.05
       markers.forEach((m) => { const on = m.userData.place === s.sel; m.scale.setScalar(on ? 2.2 + Math.sin(t / 220) * 0.5 : 1); m.material.color.setHex(on ? 0xffffff : m.userData.place.region === 'india' ? 0xff6a4d : 0xf6b94a) })
       renderer.render(scene, cam)
     }
@@ -95,6 +97,7 @@ export default function Globe({ places, selected, onSelect }) {
 
   api.current.onSelect = onSelect
   useEffect(() => { if (selected) api.current.focus?.(selected) }, [selected])
+  useEffect(() => { api.current.zoom?.(zoom) }, [zoom])
 
   return (
     <div className="relative h-full w-full" data-cursor>

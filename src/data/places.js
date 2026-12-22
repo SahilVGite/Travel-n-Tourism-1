@@ -81,9 +81,25 @@ export const themes = [
   ['modern', 'Modern'], ['nature', 'Nature'], ['beach', 'Beach & Islands'], ['spiritual', 'Spiritual'], ['adventure', 'Adventure'],
 ]
 
-export const VIDEO_SCRUB = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a7/Big-sur.webm/Big-sur.webm.720p.vp9.webm'
+const T = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/'
+// Free-licence clips from Wikimedia Commons (720p transcodes)
+export const CLIPS = {
+  coast: T + 'a/a7/Big-sur.webm/Big-sur.webm.720p.vp9.webm',
+  india: T + 'a/a0/Athirapally_falls.webm/Athirapally_falls.webm.720p.vp9.webm',
+  drone: T + '1/1c/Diving_V%C3%B8ringsfossen_waterfall_by_drone.webm/Diving_V%C3%B8ringsfossen_waterfall_by_drone.webm.720p.vp9.webm',
+}
 
-// Optional hand-picked videos (Wikimedia Commons, free licence)
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+// "Oct – Mar" -> [9,10,11,0,1,2]
+export const bestMonths = (best) => {
+  const [a, b] = best.split('–').map((x) => MONTHS.indexOf(x.trim()))
+  const out = []
+  for (let i = a; ; i = (i + 1) % 12) { out.push(i); if (i === b || out.length > 12) break }
+  return out
+}
+
+// Hand-picked videos for specific places
 export const VIDEOS = {
   Grand_Canyon: 'https://upload.wikimedia.org/wikipedia/commons/e/eb/2010_08_18_Grand_Canyon_Video_Aerial_%284908347418%29.webm',
+  Geirangerfjord: CLIPS.drone,
 }
